@@ -1,0 +1,121 @@
+spring:
+  application:
+    name: spring-ai-section4
+  
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      
+      # Chat Model Configuration
+      chat:
+        options:
+          model: gpt-4
+          temperature: 0.7
+          max-tokens: 1000
+  
+  # Cache Configuration
+  cache:
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=3600s
+    cache-names:
+      - ai-responses
+      - token-usage
+      - rate-limits
+  
+  # Jackson Configuration
+  jackson:
+    serialization:
+      indent-output: true
+      write-dates-as-timestamps: false
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+  # Production: Enable compression
+  compression:
+    enabled: true
+    mime-types: application/json,text/html,text/xml,text/plain
+
+# Actuator Configuration (Health, Metrics, Info)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+  
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+    tags:
+      application: ${spring.application.name}
+  
+  # Tracing Configuration
+  tracing:
+    sampling:
+      probability: 1.0  # Sample 100% for demo (reduce in production)
+  
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.example.springai: DEBUG
+    org.springframework.ai: INFO
+    io.micrometer: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/spring-ai.log
+    max-size: 10MB
+    max-history: 7
+
+# Resilience4j Configuration
+resilience4j:
+  ratelimiter:
+    instances:
+      default:
+        limit-for-period: 10
+        limit-refresh-period: 60s
+        timeout-duration: 100ms
+  
+  circuitbreaker:
+    instances:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 60s
+
+# Application Info
+info:
+  app:
+    name: Spring AI Section 4
+    description: Production Patterns - Function Calling, Security, Cost Management, Observability
+    version: 1.0.0
+    features:
+      - Function Calling (Weather, Stock, Email, Calculator)
+      - Security (Input Validation, Rate Limiting, Prompt Injection Defense)
+      - Cost Tracking (Token Usage, Cost Monitoring)
+      - Caching (Response Caching, Cost Optimization)
+      - Observability (Metrics, Logging, Tracing)
+      - Health Checks

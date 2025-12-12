@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: spring-ai-section2
+  
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: gpt-4
+          temperature: 0.7
+          max-tokens: 1000
+  
+  # Jackson configuration for better JSON handling
+  jackson:
+    serialization:
+      indent-output: true
+      write-dates-as-timestamps: false
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# Logging configuration
+logging:
+  level:
+    root: INFO
+    com.example.springai: DEBUG
+    org.springframework.ai: INFO
+    org.springframework.retry: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+# Retry configuration
+spring.retry:
+  enabled: true
+
+# Application metadata
+info:
+  app:
+    name: Spring AI Section 2
+    description: Core Concepts - Templates, Structured Outputs, Error Handling, Streaming
+    version: 1.0.0
+    topics:
+      - ChatClient vs ChatModel
+      - Prompt Templates
+      - Structured Outputs
+      - Error Handling
+      - Streaming Responses
+
+# Management endpoints (optional)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
